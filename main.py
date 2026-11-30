@@ -1,19 +1,18 @@
 import sys # Importa o módulo sys, usado para encerrar o programa
 
-from guardia.banco.conexao.verificar_se_banco_existe import verificar_se_banco_existe # Importa a função que diz se um banco já existe
-from guardia.banco.conexao.criar_engine_de_origem import criar_engine_de_origem # Importa a função que abre o banco original só para leitura
-from guardia.banco.conexao.ler_dados_de_conexao import ler_dados_de_conexao # Importa a função que pergunta os dados de acesso ao banco
-from guardia.banco.conexao.sugerir_nome_do_destino import sugerir_nome_do_destino # Importa a função que sugere o nome do banco de cópia
-from guardia.banco.conexao.ocultar_senha_da_url import ocultar_senha_da_url # Importa a função que esconde a senha da URL
-from guardia.banco.copia.analisar_banco import analisar_banco # Importa a função que detecta os dados pessoais do banco
-from guardia.banco.copia.gerar_copia import gerar_copia # Importa a função que cria a cópia anonimizada do banco
-from guardia.enumeracoes.modo_de_anonimizacao import ModoDeAnonimizacao # Importa o enum com os modos de anonimização
-from guardia.enumeracoes.opcao_do_menu import OpcaoDoMenu # Importa o enum com as opções do menu
-from guardia.excecoes.destino_igual_a_origem import DestinoIgualAOrigem # Importa o erro lançado quando a cópia teria o nome do banco original
-from guardia.relatorio.constantes import ARQUIVO_DO_RELATORIO, CODIFICACAO_DO_RELATORIO # Importa o nome do arquivo do relatório e a sua codificação
-from guardia.relatorio.gerar_relatorio import gerar_relatorio # Importa a função que monta o relatório em Markdown
-from guardia.relatorio.resumir_analise import resumir_analise # Importa a função que monta o resumo curto para o terminal
-from guardia.terminal.executar import executar # Importa a função que roda o programa mostrando só mensagens de erro claras
+from guardia.banco.conexao import verificar_se_banco_existe # Importa a função que diz se um banco já existe
+from guardia.banco.conexao import criar_engine_de_origem # Importa a função que abre o banco original só para leitura
+from guardia.banco.conexao import ler_dados_de_conexao # Importa a função que pergunta os dados de acesso ao banco
+from guardia.banco.conexao import sugerir_nome_do_destino # Importa a função que sugere o nome do banco de cópia
+from guardia.banco.conexao import ocultar_senha_da_url # Importa a função que esconde a senha da URL
+from guardia.banco.copia import analisar_banco # Importa a função que detecta os dados pessoais do banco
+from guardia.banco.copia import gerar_copia # Importa a função que cria a cópia anonimizada do banco
+from guardia.enumeracoes import ModoDeAnonimizacao # Importa o enum com os modos de anonimização
+from guardia.enumeracoes import OpcaoDoMenu # Importa o enum com as opções do menu
+from guardia.excecoes import DestinoIgualAOrigem # Importa o erro lançado quando a cópia teria o nome do banco original
+from guardia.constantes import ARQUIVO_DO_RELATORIO, CODIFICACAO_DO_RELATORIO # Importa o nome do arquivo do relatório e a sua codificação
+from guardia.relatorio import gerar_relatorio # Importa a função que monta o relatório em Markdown
+from guardia.relatorio import resumir_analise # Importa a função que monta o resumo curto para o terminal
 
 
 # Modo de anonimização de cada opção do menu que gera uma cópia do banco
@@ -24,7 +23,10 @@ _MODO_DE_CADA_OPCAO = { # Cria o dicionário: cada opção do menu e o modo de a
 
 
 def main():
-    """Função principal do modo interativo."""
+    """
+    Executa o modo interativo: pergunta os dados de acesso, analisa o banco, mostra o resumo e faz a tarefa
+    escolhida no menu (relatório, cópia censurada ou cópia sintética).
+    """
     print("=== GuardIA-LGPD (Modo Interativo) ===") # Mostra o título do programa
     url = ler_dados_de_conexao() # Pergunta os dados de acesso ao banco
     engine = criar_engine_de_origem(url) # Abre o banco original só para leitura
@@ -64,7 +66,12 @@ def main():
 
 
 def _perguntar_tarefa():
-    """Mostra o menu e pergunta a opção."""
+    """
+    Mostra o menu das tarefas e pergunta qual delas o usuário quer fazer.
+
+    Retorna:
+        str: a opção digitada, sem espaços nas pontas.
+    """
     print("\n[Passo 2] O que você deseja fazer com esses dados?") # Mostra a pergunta
     print(f"{OpcaoDoMenu.GERAR_RELATORIO} - Gerar Relatório de Riscos (Markdown)") # Mostra a opção 1
     print(f"{OpcaoDoMenu.GERAR_COPIA_CENSURADA} - Gerar cópia do banco com os dados CENSURADOS (substituir por *)") # Mostra a opção 2
@@ -74,4 +81,4 @@ def _perguntar_tarefa():
 
 
 if __name__ == "__main__": # Confere se este arquivo foi executado direto (e não importado por outro)
-    executar(main) # Roda a função principal, mostrando só mensagens de erro claras
+    main() # Roda a função principal

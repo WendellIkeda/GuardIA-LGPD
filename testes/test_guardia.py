@@ -7,39 +7,39 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 
 import datetime # Importa o módulo datetime, que trabalha com datas e horas
 
-from guardia.anonimizacao.anonimizar_registro import MASCARA_DE_DADO_SENSIVEL, anonimizar_registro # Importa a máscara de dado sensível e a função que anonimiza uma linha
-from guardia.anonimizacao.anonimizar_texto import anonimizar_texto # Importa a função que anonimiza os dados pessoais dentro de um texto
-from guardia.anonimizacao.mascarar_valor import mascarar_valor # Importa a função que censura um valor
-from guardia.anonimizacao.substituidor import Substituidor # Importa a classe que gera os valores sintéticos
-from guardia.avaliacao.calcular_precisao_e_revocacao import calcular_precisao_e_revocacao # Importa a função que calcula a precisão e a revocação
-from guardia.banco.conexao.criar_banco_de_copia import criar_banco_de_copia # Importa a função que cria o banco de cópia
-from guardia.banco.conexao.montar_url import montar_url # Importa a função que monta a URL de conexão com o banco
-from guardia.banco.conexao.converter_texto_em_url import converter_texto_em_url # Importa a função que lê uma URL escrita como texto
-from guardia.banco.conexao.sugerir_nome_do_destino import sugerir_nome_do_destino # Importa a função que sugere o nome do banco de cópia
-from guardia.banco.copia.gerar_copia import gerar_copia # Importa a função que cria a cópia anonimizada do banco
-from guardia.classificacao.calcular_score_de_risco import calcular_score_de_risco # Importa a função que calcula o score de risco
-from guardia.classificacao.classificar_tipo_de_dado import classificar_tipo_de_dado # Importa a função que dá a classificação LGPD de um tipo de dado
-from guardia.classificacao.calcular_faixa_de_risco import calcular_faixa_de_risco # Importa a função que diz a faixa do score
-from guardia.classificacao.priorizar_tabelas import priorizar_tabelas # Importa a função que marca as tabelas prioritárias
-from guardia.deteccao.identificar_dado_sensivel import identificar_dado_sensivel # Importa a função que avisa sobre possível dado sensível
-from guardia.deteccao.calcular_digitos_verificadores_do_cpf import calcular_digitos_verificadores_do_cpf # Importa a função que calcula os dígitos verificadores do CPF
-from guardia.deteccao.classificar_coluna import classificar_coluna # Importa a função que detecta o tipo de dado pessoal de uma coluna
-from guardia.deteccao.validar_cpf import validar_cpf # Importa a função que confere se um CPF é válido
-from guardia.deteccao.escanear_texto import escanear_texto # Importa a função que acha dados pessoais dentro de um texto
-from guardia.deteccao.identificar_tipos_pelo_contexto import identificar_tipos_pelo_contexto # Importa a função que diz quais tipos o nome da coluna indica
-from guardia.enumeracoes.faixa_de_risco import FaixaDeRisco # Importa o enum com as faixas de risco
-from guardia.enumeracoes.forca_do_padrao import ForcaDoPadrao # Importa o enum com as forças do padrão
-from guardia.enumeracoes.modo_de_anonimizacao import ModoDeAnonimizacao # Importa o enum com os modos de anonimização
-from guardia.enumeracoes.nivel_de_risco import NivelDeRisco # Importa o enum com os níveis de risco
-from guardia.enumeracoes.tipo_de_dado_pessoal import TipoDeDadoPessoal # Importa o enum com os tipos de dado pessoal
-from guardia.excecoes.banco_nao_suportado import BancoNaoSuportado # Importa o erro de banco não suportado
-from guardia.excecoes.dados_de_conexao_invalidos import DadosDeConexaoInvalidos # Importa o erro de dados de conexão inválidos
-from guardia.excecoes.destino_igual_a_origem import DestinoIgualAOrigem # Importa o erro de cópia com o nome do banco original
-from guardia.excecoes.erro_do_guardia import ErroDoGuardia # Importa a exceção-mãe de todos os erros do GuardIA
-from guardia.excecoes.modo_invalido import ModoInvalido # Importa o erro de modo inválido
-from guardia.excecoes.nome_de_banco_invalido import NomeDeBancoInvalido # Importa o erro de nome de banco inválido
-from guardia.excecoes.url_invalida import UrlInvalida # Importa o erro de URL inválida
-from guardia.modelos.padrao_de_deteccao import PadraoDeDeteccao # Importa a classe que guarda as regras de um tipo de dado
+from guardia.anonimizacao import MASCARA_DE_DADO_SENSIVEL, anonimizar_registro # Importa a máscara de dado sensível e a função que anonimiza uma linha
+from guardia.anonimizacao import anonimizar_texto # Importa a função que anonimiza os dados pessoais dentro de um texto
+from guardia.anonimizacao import mascarar_valor # Importa a função que censura um valor
+from guardia.substituidor import Substituidor # Importa a classe que gera os valores sintéticos
+from guardia.avaliacao import calcular_precisao_e_revocacao # Importa a função que calcula a precisão e a revocação
+from guardia.banco.conexao import criar_banco_de_copia # Importa a função que cria o banco de cópia
+from guardia.banco.conexao import montar_url # Importa a função que monta a URL de conexão com o banco
+from guardia.banco.conexao import converter_texto_em_url # Importa a função que lê uma URL escrita como texto
+from guardia.banco.conexao import sugerir_nome_do_destino # Importa a função que sugere o nome do banco de cópia
+from guardia.banco.copia import gerar_copia # Importa a função que cria a cópia anonimizada do banco
+from guardia.classificacao import calcular_score_de_risco # Importa a função que calcula o score de risco
+from guardia.classificacao import classificar_tipo_de_dado # Importa a função que dá a classificação LGPD de um tipo de dado
+from guardia.classificacao import calcular_faixa_de_risco # Importa a função que diz a faixa do score
+from guardia.classificacao import priorizar_tabelas # Importa a função que marca as tabelas prioritárias
+from guardia.deteccao import identificar_dado_sensivel # Importa a função que avisa sobre possível dado sensível
+from guardia.deteccao import calcular_digitos_verificadores_do_cpf # Importa a função que calcula os dígitos verificadores do CPF
+from guardia.deteccao import classificar_coluna # Importa a função que detecta o tipo de dado pessoal de uma coluna
+from guardia.deteccao import validar_cpf # Importa a função que confere se um CPF é válido
+from guardia.deteccao import escanear_texto # Importa a função que acha dados pessoais dentro de um texto
+from guardia.deteccao import identificar_tipos_pelo_contexto # Importa a função que diz quais tipos o nome da coluna indica
+from guardia.enumeracoes import FaixaDeRisco # Importa o enum com as faixas de risco
+from guardia.enumeracoes import ForcaDoPadrao # Importa o enum com as forças do padrão
+from guardia.enumeracoes import ModoDeAnonimizacao # Importa o enum com os modos de anonimização
+from guardia.enumeracoes import NivelDeRisco # Importa o enum com os níveis de risco
+from guardia.enumeracoes import TipoDeDadoPessoal # Importa o enum com os tipos de dado pessoal
+from guardia.excecoes import BancoNaoSuportado # Importa o erro de banco não suportado
+from guardia.excecoes import DadosDeConexaoInvalidos # Importa o erro de dados de conexão inválidos
+from guardia.excecoes import DestinoIgualAOrigem # Importa o erro de cópia com o nome do banco original
+from guardia.excecoes import ErroDoGuardia # Importa a exceção-mãe de todos os erros do GuardIA
+from guardia.excecoes import ModoInvalido # Importa o erro de modo inválido
+from guardia.excecoes import NomeDeBancoInvalido # Importa o erro de nome de banco inválido
+from guardia.excecoes import UrlInvalida # Importa o erro de URL inválida
+from guardia.modelos import PadraoDeDeteccao # Importa a classe que guarda as regras de um tipo de dado
 
 
 class TestGuardIALGPD(unittest.TestCase):
@@ -155,7 +155,7 @@ class TestSubstituidor(unittest.TestCase):
     """Grupo de testes dos dados sintéticos."""
 
     def setUp(self):
-        """Roda antes de cada teste do grupo."""
+        """Prepara, antes de cada teste do grupo, um Substituidor com semente fixa, para os sorteios se repetirem."""
         self.substituidor = Substituidor(semente=7) # Cria um Substituidor com semente fixa, para os sorteios se repetirem
 
     def test_mesmo_real_mesmo_falso(self):
@@ -210,7 +210,7 @@ class TestDadosSensiveis(unittest.TestCase):
     """Tipo sanguíneo e filiação sindical (Art. 5.º, II)."""
 
     def setUp(self):
-        """Roda antes de cada teste do grupo."""
+        """Prepara, antes de cada teste do grupo, o DadoPessoalDaColuna de uma coluna de tipo sanguíneo e o de uma coluna de filiação sindical."""
         self.achado_de_tipo_sanguineo = classificar_coluna('tipo_sanguineo', ['A+', 'O-', 'AB+', 'B-']) # Detecta uma coluna de tipo sanguíneo
         self.achado_de_filiacao_sindical = classificar_coluna('filiacao_sindical', # Detecta uma coluna de filiação sindical
                                                               ['Sindicato dos Empregados no Comércio', None, None, None]) # Com 1 valor preenchido em 4
@@ -227,11 +227,11 @@ class TestDadosSensiveis(unittest.TestCase):
     def test_censura_em_todas_as_linhas(self):
         """Testa se o dado sensível é censurado em todas as linhas, até nas vazias."""
         tipos = {'filiacao_sindical': TipoDeDadoPessoal.FILIACAO_SINDICAL} # Tipo de dado da coluna
-        achados = {'filiacao_sindical': self.achado_de_filiacao_sindical} # Achado da coluna
+        achados = {'filiacao_sindical': self.achado_de_filiacao_sindical} # Dado pessoal detectado na coluna
         for valor in ('Sindicato dos Empregados no Comércio', None):          # Inclusive a vazia
             registro_anonimizado = anonimizar_registro({'filiacao_sindical': valor}, tipos, # Anonimiza uma linha com esse valor
                                                        ModoDeAnonimizacao.MASCARAR, # No modo censura
-                                                       Substituidor(), achados=achados) # Com um Substituidor novo e os Achados
+                                                       Substituidor(), achados=achados) # Com um Substituidor novo e o dado pessoal detectado na coluna
             self.assertEqual(registro_anonimizado['filiacao_sindical'], MASCARA_DE_DADO_SENSIVEL) # Confere se o valor virou a máscara de dado sensível
 
     def test_sintetico_sem_dicionario(self):

@@ -10,9 +10,9 @@ Projetada para ser **100% compatível com qualquer IA ou agente de desenvolvimen
 
 ## 📁 Estrutura do Repositório
 
-Dentro de `guardia/`, cada pasta tem **um arquivo por função pública**, com o mesmo nome da função
-(ex.: `deteccao/classificar_coluna.py` → `def classificar_coluna`). O `__init__.py` de cada pasta
-tem o mapa dos seus arquivos.
+Dentro de `guardia/`, cada etapa fica em **um arquivo só**, com as funções na ordem do fluxo:
+a função principal em cima e as funções de apoio dela logo abaixo. A docstring do começo de cada
+arquivo explica a etapa e lista o que tem nele; o `guardia/__init__.py` tem o mapa de todos.
 
 ```
 GuardIA-LGPD/
@@ -23,20 +23,21 @@ GuardIA-LGPD/
 ├── requirements.txt         dependências (faker, SQLAlchemy, pg8000)
 │
 ├── guardia/                 código do GuardIA, na ordem das etapas do artigo
-│   ├── deteccao/            1. encontra os dados pessoais: regra D = F ∨ (W ∧ C)
-│   ├── classificacao/       2. classifica o risco e calcula o score (equação 8)
-│   ├── anonimizacao/        3. censura ou troca por dados sintéticos (dicionário bijetor)
-│   ├── avaliacao/           4. precisão e revocação da detecção
-│   ├── relatorio/           5. relatórios em Markdown, sem valores reais
-│   ├── ferramentas/         funções descritas no tools.json
-│   ├── terminal/            texto certo em qualquer terminal e mensagens de erro sem traceback
+│   ├── deteccao.py          1. encontra os dados pessoais: regra D = F ∨ (W ∧ C)
+│   ├── classificacao.py     2. classifica o risco e calcula o score (equação 8)
+│   ├── anonimizacao.py      3. censura ou troca por dados sintéticos
+│   ├── substituidor.py         a classe que gera os dados sintéticos (dicionário bijetor)
+│   ├── avaliacao.py         4. precisão e revocação da detecção
+│   ├── relatorio.py         5. relatórios em Markdown, sem valores reais
 │   ├── banco/               tudo que conversa com o PostgreSQL
-│   │   ├── conexao/         acesso, senha oculta, origem somente leitura, criação da cópia
-│   │   └── copia/           análise do banco e cópia anonimizada com a mesma estrutura
-│   ├── utilitarios/         funções de apoio usadas por mais de uma função
-│   ├── excecoes/            os erros do GuardIA, um arquivo para cada (ex.: banco_ja_existe.py)
-│   ├── modelos/             as classes que só guardam dados (dataclasses), um arquivo para cada
-│   └── enumeracoes/         as listas fechadas de opções (enums), um arquivo para cada
+│   │   ├── conexao.py       acesso, senha oculta, origem somente leitura, criação da cópia
+│   │   └── copia.py         análise do banco e cópia anonimizada com a mesma estrutura
+│   ├── ferramentas.py       funções descritas no tools.json
+│   ├── constantes.py        valores fixos usados em mais de um arquivo
+│   ├── utilitarios.py       funções de apoio usadas por mais de um arquivo
+│   ├── enumeracoes.py       as listas fechadas de opções (enums)
+│   ├── excecoes.py          os erros do GuardIA (todos herdam de ErroDoGuardia)
+│   └── modelos.py           as classes que só guardam dados (dataclasses)
 │
 ├── testes/                  testes unitários (unittest)
 ├── banco-de-dados/          banco de testes com dados fictícios (mestre.sql cria tudo)
@@ -54,6 +55,15 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows  (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
+
+**Windows com o Controle Inteligente de Aplicativos ligado:** ele bloqueia as DLLs sem assinatura
+digital, e o SQLAlchemy vem com algumas. Se aparecer o erro "Uma política de Controle de Aplicativo
+bloqueou este arquivo", reinstale o SQLAlchemy em Python puro, sem nenhuma DLL (no PowerShell):
+```powershell
+$env:DISABLE_SQLALCHEMY_CEXT = "1"
+pip install --force-reinstall --no-deps --no-binary sqlalchemy "SQLAlchemy==2.1.9"
+```
+O driver do PostgreSQL (pg8000) e o Faker já são escritos só em Python.
 
 Banco de testes (dados fictícios), na pasta `docker/`:
 ```bash

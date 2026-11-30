@@ -31,7 +31,7 @@ Skill de IA para análise de conformidade de bases de dados com a Lei Geral de P
 4. **Interpretação:** Explique os achados em linguagem natural e recomende as ações de remediação.
    Lembre que o GuardIA é uma ferramenta de apoio e não substitui a análise jurídica.
 
-## Ferramentas (`tools.json` → `guardia/ferramentas/`)
+## Ferramentas (`tools.json` → `guardia/ferramentas.py`)
 - `analisar_banco_dados(host, banco, usuario, porta)`: Passo 1 e opção 1.
 - `gerar_copia_anonimizada(host, banco, usuario, modo, porta, destino)`: opções 2 e 3.
 

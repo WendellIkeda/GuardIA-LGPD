@@ -1,28 +1,25 @@
 """
 GuardIA-LGPD: auditoria e anonimização de dados pessoais (LGPD).
 
-Cada pasta tem um arquivo por função pública, com o mesmo nome da função
-(ex.: deteccao/classificar_coluna.py → def classificar_coluna). Nas pastas
-excecoes/, modelos/ e enumeracoes/ é um arquivo por classe. As funções
-privadas (_nome) ficam no arquivo da função que as usa. O __init__.py de cada
-pasta tem o mapa dos seus arquivos.
+Cada etapa fica em um arquivo só, com as funções na ordem do fluxo: a função
+principal em cima e as funções de apoio dela logo abaixo. As funções que só
+servem de apoio dentro do próprio arquivo são privadas (_nome).
 
 As etapas seguem a ordem do artigo:
-  1. deteccao/       encontra os dados pessoais (regra D = F ∨ (W ∧ C))
-  2. classificacao/  classifica o risco e calcula o score de cada tabela
-  3. anonimizacao/   censura ou troca os dados por dados sintéticos
-  4. avaliacao/      calcula precisão e revocação da detecção
-  5. relatorio/      monta o relatório em Markdown
+  1. deteccao.py       encontra os dados pessoais (regra D = F ∨ (W ∧ C))
+  2. classificacao.py  classifica o risco e calcula o score de cada tabela
+  3. anonimizacao.py   censura ou troca os dados por dados sintéticos
+     substituidor.py   a classe que gera os dados sintéticos
+  4. avaliacao.py      calcula precisão e revocação da detecção
+  5. relatorio.py      monta o relatório em Markdown
 
-banco/        acesso ao PostgreSQL (conexao/) e cópia anonimizada do banco (copia/)
-ferramentas/  funções chamadas pela IA (descritas no tools.json)
-terminal/     texto certo em qualquer terminal e mensagens de erro sem traceback
-utilitarios/  funções de apoio usadas por mais de uma função
-excecoes/     os erros do GuardIA, um arquivo para cada (todos herdam de ErroDoGuardia)
-modelos/      as classes que só guardam dados (dataclasses), um arquivo para cada
-enumeracoes/  as listas fechadas de opções (enums), um arquivo para cada
+banco/conexao.py  acesso ao PostgreSQL: URL, senha, origem só de leitura, criar e apagar banco
+banco/copia.py    análise do banco e cópia anonimizada com a mesma estrutura
+ferramentas.py    funções chamadas pela IA (descritas no tools.json)
 
-Os valores usados em mais de um arquivo ficam num arquivo só deles, dentro da pasta:
-constantes.py (anonimizacao/, relatorio/ e banco/conexao/), padroes.py (deteccao/)
-e rotulos.py (relatorio/).
+constantes.py     valores fixos usados em mais de um arquivo
+utilitarios.py    funções de apoio usadas por mais de um arquivo
+enumeracoes.py    as listas fechadas de opções (enums)
+excecoes.py       os erros do GuardIA (todos herdam de ErroDoGuardia)
+modelos.py        as classes que só guardam dados (dataclasses)
 """
