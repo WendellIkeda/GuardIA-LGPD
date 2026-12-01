@@ -25,7 +25,7 @@ htmlcov/
 # Saídas geradas pelo GuardIA (main.py / cli.py)
 # Relatórios de cada execução: devem ser gerados de novo, não versionados.
 # =========================================
-/relatorio_lgpd.md
+/relatorio_lgpd_db_original.md
 /relatorio.md
 *.log
 

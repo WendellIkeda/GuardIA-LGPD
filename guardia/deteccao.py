@@ -7,7 +7,7 @@ Regra do artigo, equação (1):   D = F ∨ (W ∧ C)
      (e-mail; CPF com dígitos verificadores válidos pelo módulo 11)
   W  padrão FRACO: o valor tem o formato, mas sozinho não basta
      (formato de CPF com dígitos inválidos, RG, data, telefone, CEP,
-     tipo sanguíneo e filiação sindical)
+     tipo sanguíneo, filiação sindical e religião)
   C  CONTEXTO: uma palavra do nome da coluna começa com um termo do tipo
      ("cpf", "nasc", "tel"...) ou, em texto livre, uma dessas palavras
      aparece logo antes do valor
@@ -18,6 +18,12 @@ estão na tabela PADROES_DE_DETECCAO, no começo deste arquivo (Quadro 2 do arti
 Nome de pessoa não tem padrão de valor (Quadro 2 do artigo): exige contexto
 e valores com aparência de nome (2 ou mais palavras com inicial maiúscula), o
 que evita tratar "Produto 1" ou "Vestuário" como nome de pessoa.
+
+Extensão da regra para colunas de nome genérico, que não diz o que a coluna guarda
+(uma letra solta ou uma das PALAVRAS_DE_NOME_GENERICO, com ou sem número no fim):
+nelas o contexto C pode vir do próprio conteúdo, quando pelo menos 70% da amostra
+tem o formato do tipo. Vale só para os TIPOS_RECONHECIDOS_PELO_CONTEUDO. O relatório
+mostra essas colunas como "contexto pelo conteúdo", separadas da regra do artigo.
 """
 import re # Importa o módulo re, de expressões regulares (busca de padrões em texto)
 
@@ -30,20 +36,31 @@ from guardia.utilitarios import normalizar_texto # Importa a função que deixa 
 from guardia.utilitarios import verificar_se_esta_vazio # Importa a função que diz se um valor está vazio
 
 
+# Filiação sindical: o nome do sindicato ou a situação da pessoa nele, em qualquer caixa
+_EXPRESSAO_REGULAR_DE_FILIACAO_SINDICAL = (r'(?i:sind\w*.*' # Nome do sindicato
+                                           r'|(?:n[ãa]o\s+)?(?:filiad[ao]|sindicalizad[ao]|associad[ao])' # Filiada ou não filiada
+                                           r'|sim|n[ãa]o|em\s+avalia[çc][ãa]o|n[ãa]o\s+informad[ao])') # Sim, não, em avaliação ou não informada
+
+# Religião: as mais declaradas no Brasil e as respostas de quem não tem religião, com ou sem acento e em qualquer caixa
+_EXPRESSAO_REGULAR_DE_RELIGIAO = (r'(?i:cat[oó]lic[ao]|evang[eé]lic[ao]|protestante|crist[ãa]o?|esp[ií]rita' # Religiões cristãs e o espiritismo
+                                  r'|umbanda|candombl[eé]|budista|hindu|judaic[ao]|judeu|judia|isl[aâ]mic[ao]|mu[çc]ulman[ao]' # Matriz africana, orientais, judaísmo e islamismo
+                                  r'|ateu|ateia|agn[oó]stic[ao]|sem\s+religi[ãa]o|nenhuma)') # Respostas de quem não tem religião
+
 # Quadro 2 do artigo: tipo → Expressão Regular, Força, Peso (W) e Termos de Contexto
 PADROES_DE_DETECCAO = { # Cria o dicionário: cada tipo de dado pessoal e as regras para reconhecê-lo
-    # Tipo de Dado                        Expressão Regular                                          Força                Peso  Termos de contexto
-    TipoDeDadoPessoal.CPF:                PadraoDeDeteccao(r'\d{3}\.?\d{3}\.?\d{3}-?\d{2}',          ForcaDoPadrao.FORTE, 3,    'cpf'), # Regras do CPF
-    TipoDeDadoPessoal.RG:                 PadraoDeDeteccao(r'\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]',       ForcaDoPadrao.FRACO, 3,    'rg'), # Regras do RG
-    TipoDeDadoPessoal.EMAIL:              PadraoDeDeteccao(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+',          ForcaDoPadrao.FORTE, 3,    ('email', 'mail')), # Regras do e-mail
-    TipoDeDadoPessoal.DATA_DE_NASCIMENTO: PadraoDeDeteccao(r'\d{2}/\d{2}/\d{4}|\d{4}-\d{2}-\d{2}',   ForcaDoPadrao.FRACO, 2,    ('nasc', 'aniversario')), # Regras da data de nascimento
-    TipoDeDadoPessoal.TELEFONE:           PadraoDeDeteccao(r'\(?\d{2}\)?\s?9?\d{4}-?\d{4}',          ForcaDoPadrao.FRACO, 2,    ('tel', 'celular', 'fone', 'whatsapp')), # Regras do telefone
-    TipoDeDadoPessoal.NOME:               PadraoDeDeteccao(None,                                     ForcaDoPadrao.FRACO, 1,    'nome'), # Regras do nome de pessoa (não tem expressão regular)
-    TipoDeDadoPessoal.CEP:                PadraoDeDeteccao(r'\d{5}-?\d{3}',                          ForcaDoPadrao.FRACO, 1,    'cep'), # Regras do CEP
+    # Tipo de Dado                        Expressão Regular                                                          Força                Peso  Termos de contexto
+    TipoDeDadoPessoal.CPF:                PadraoDeDeteccao(r'\d{3}\.?\d{3}\.?\d{3}-?\d{2}',                          ForcaDoPadrao.FORTE, 3,    'cpf'), # Regras do CPF
+    TipoDeDadoPessoal.RG:                 PadraoDeDeteccao(r'\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]',                       ForcaDoPadrao.FRACO, 3,    'rg'), # Regras do RG
+    TipoDeDadoPessoal.EMAIL:              PadraoDeDeteccao(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+',                          ForcaDoPadrao.FORTE, 3,    ('email', 'mail')), # Regras do e-mail
+    TipoDeDadoPessoal.DATA_DE_NASCIMENTO: PadraoDeDeteccao(r'\d{2}/\d{2}/\d{4}|\d{2}-\d{2}-\d{4}|\d{4}-\d{2}-\d{2}', ForcaDoPadrao.FRACO, 2,    ('nasc', 'aniversario')), # Regras da data de nascimento
+    TipoDeDadoPessoal.TELEFONE:           PadraoDeDeteccao(r'\(?\d{2}\)?\s?9?\d{4}-?\d{4}',                          ForcaDoPadrao.FRACO, 2,    ('tel', 'celular', 'fone', 'whats', 'zap', 'ramal', 'contato')), # Regras do telefone
+    TipoDeDadoPessoal.NOME:               PadraoDeDeteccao(None,                                                     ForcaDoPadrao.FRACO, 1,    'nome'), # Regras do nome de pessoa (não tem expressão regular)
+    TipoDeDadoPessoal.CEP:                PadraoDeDeteccao(r'\d{5}-?\d{3}',                                          ForcaDoPadrao.FRACO, 1,    ('cep', 'endereco')), # Regras do CEP
 
-    # Dados pessoais SENSÍVEIS (Art. 5.º, II): Tipo Sanguíneo = dado referente à saúde / genético
-    TipoDeDadoPessoal.TIPO_SANGUINEO:     PadraoDeDeteccao(r'(?:AB|A|B|O)\s?[+-]',                   ForcaDoPadrao.FRACO, 3,    'sangu',  sensivel=True), # Regras do tipo sanguíneo
-    TipoDeDadoPessoal.FILIACAO_SINDICAL:  PadraoDeDeteccao(r'(?:[Ss]ind|SIND)\w*.*',                 ForcaDoPadrao.FRACO, 3,    'sindic', sensivel=True), # Regras da filiação sindical
+    # Dados pessoais SENSÍVEIS (Art. 5.º, II): Tipo Sanguíneo = dado referente à saúde / genético; Filiação Sindical; Religião = convicção religiosa
+    TipoDeDadoPessoal.TIPO_SANGUINEO:     PadraoDeDeteccao(r'(?:AB|A|B|O)\s?[+-]',                                   ForcaDoPadrao.FRACO, 3,    'sangu',                      sensivel=True), # Regras do tipo sanguíneo
+    TipoDeDadoPessoal.FILIACAO_SINDICAL:  PadraoDeDeteccao(_EXPRESSAO_REGULAR_DE_FILIACAO_SINDICAL,                  ForcaDoPadrao.FRACO, 3,    'sindic',                     sensivel=True), # Regras da filiação sindical
+    TipoDeDadoPessoal.RELIGIAO:           PadraoDeDeteccao(_EXPRESSAO_REGULAR_DE_RELIGIAO,                           ForcaDoPadrao.FRACO, 3,    ('religi', 'crenc', 'credo'), sensivel=True), # Regras da religião
 }
 
 PESO_MAXIMO = max(padrao.peso for padrao in PADROES_DE_DETECCAO.values()) # Maior peso entre todos os tipos, usado no cálculo do score de risco
@@ -54,6 +71,29 @@ TIPOS_SENSIVEIS = {tipo for tipo, padrao in PADROES_DE_DETECCAO.items() if padra
 
 # Fração mínima da amostra de uma coluna que precisa casar com o padrão
 LIMIAR_DE_DETECCAO = 0.5 # Metade da amostra (0,5 = 50%)
+
+# Extensão da regra do artigo: numa coluna de nome genérico, o contexto C pode vir do próprio conteúdo.
+# Palavras que, sozinhas no nome da coluna (com ou sem número no fim), não dizem o que ela guarda
+PALAVRAS_DE_NOME_GENERICO = { # Cria o conjunto com essas palavras
+    'campo', 'coluna', 'col', 'dado', 'dados', 'info', 'informacao', 'informacoes', # Palavras de campo e de informação
+    'valor', 'valores', 'item', 'extra', 'outro', 'outros', 'atributo', # Palavras de valor e de item
+    'attr', 'field', 'value', # Palavras em inglês
+}
+
+# Fração mínima da amostra que precisa ter o formato do tipo quando o contexto vem do conteúdo
+LIMIAR_DO_CONTEXTO_PELO_CONTEUDO = 0.7 # Maior que o LIMIAR_DE_DETECCAO, porque não há o nome da coluna para confirmar
+
+# Tipos que podem ser reconhecidos pelo conteúdo: os que têm um formato próprio, difícil de confundir.
+# Ficam de fora o nome de pessoa e a filiação sindical, cujos valores se parecem com outros textos,
+# e o CPF, que sem os dígitos verificadores certos não é reconhecido sem o nome da coluna.
+TIPOS_RECONHECIDOS_PELO_CONTEUDO = {
+    TipoDeDadoPessoal.RG,
+    TipoDeDadoPessoal.TELEFONE,
+    TipoDeDadoPessoal.CEP,
+    TipoDeDadoPessoal.DATA_DE_NASCIMENTO,
+    TipoDeDadoPessoal.TIPO_SANGUINEO,
+    TipoDeDadoPessoal.RELIGIAO,
+}
 
 # Valor inteiro da coluna casando com o padrão (fullmatch)
 _EXPRESSOES_REGULARES_DOS_VALORES = { # Cria o dicionário: cada tipo e a sua expressão regular já preparada para uso
@@ -66,7 +106,7 @@ _PALAVRA_DE_NOME = r"[A-ZÀ-Ý][a-zà-ÿ]+" # Padrão de uma palavra de nome: um
 
 _EXPRESSAO_REGULAR_DE_NOME_DE_PESSOA = re.compile(rf"{_PALAVRA_DE_NOME}(?:\s+(?:(?:d[aeo]s?|e)\s+)?{_PALAVRA_DE_NOME})+") # Padrão do nome inteiro: uma palavra de nome e mais uma ou várias, com "da", "de", "do", "das", "dos" ou "e" no meio, se houver
 
-# Dados pessoais SENSÍVEIS (Art. 5.º, II) ficam fora dos 7 tipos do protótipo:
+# Dados pessoais SENSÍVEIS (Art. 5.º, II) que o protótipo não trata, ou que não foram reconhecidos pelo valor:
 # só geram aviso no relatório, pelo nome da coluna.
 TERMOS_DE_DADOS_SENSIVEIS = { # Cria o dicionário: categoria de dado sensível e os começos de palavra que a indicam
     'saúde':                         ('sangu', 'saude', 'doenc', 'diagnost', 'medic', 'alergi'), # Termos de dados de saúde
@@ -100,6 +140,8 @@ _EXPRESSAO_REGULAR_DE_PALAVRA = re.compile(r"[A-Za-zÀ-ÿ]+") # Padrão de uma p
 def classificar_coluna(nome_da_coluna, valores):
     """
     Aplica a regra D = F ∨ (W ∧ C) a uma amostra de valores da coluna para descobrir se ela tem dado pessoal.
+    Se o nome da coluna é genérico, o contexto C também pode vir do conteúdo: o tipo é aceito quando pelo
+    menos LIMIAR_DO_CONTEXTO_PELO_CONTEUDO da amostra tem o formato dele (só para os TIPOS_RECONHECIDOS_PELO_CONTEUDO).
     Quando mais de um tipo combina, escolhe primeiro o que o nome da coluna indica; depois o de padrão forte,
     o de maior taxa e, por último, o de maior peso.
 
@@ -112,10 +154,11 @@ def classificar_coluna(nome_da_coluna, valores):
         return None # Sem valores, não há o que detectar: devolve None (nada)
 
     tipos_indicados_pelo_contexto = identificar_tipos_pelo_contexto(nome_da_coluna) # Descobre quais tipos o nome da coluna indica (o C da regra)
+    nome_generico = _verificar_se_nome_e_generico(nome_da_coluna) # Confere se o nome da coluna é genérico e não diz o que ela guarda
     total_da_amostra = len(amostra) # Conta quantos valores preenchidos há na amostra
     candidatos = [] # Lista que vai guardar todos os tipos que a coluna pode ser
 
-    def criar_achado(tipo, forca, taxa, tem_contexto):
+    def criar_achado(tipo, forca, taxa, tem_contexto, contexto_pelo_conteudo=False):
         """
         Cria o DadoPessoalDaColuna de um tipo, com o peso e a marcação de dado sensível tirados da tabela de padrões.
 
@@ -123,7 +166,7 @@ def classificar_coluna(nome_da_coluna, valores):
             DadoPessoalDaColuna: o resultado da detecção para o tipo.
         """
         padrao = PADROES_DE_DETECCAO[tipo] # Pega as regras do tipo na tabela de padrões
-        return DadoPessoalDaColuna(tipo, forca, padrao.peso, taxa, tem_contexto, sensivel=tipo in TIPOS_SENSIVEIS) # Cria e devolve o DadoPessoalDaColuna com os dados do tipo
+        return DadoPessoalDaColuna(tipo, forca, padrao.peso, taxa, tem_contexto, sensivel=tipo in TIPOS_SENSIVEIS, contexto_pelo_conteudo=contexto_pelo_conteudo) # Informa se o contexto veio do conteúdo da coluna
 
     for tipo, padrao in PADROES_DE_DETECCAO.items(): # Testa a coluna contra cada tipo de dado da tabela
         if tipo == TipoDeDadoPessoal.NOME: # O nome de pessoa não tem expressão regular, então é testado de outro jeito
@@ -151,6 +194,9 @@ def classificar_coluna(nome_da_coluna, valores):
 
         elif taxa_do_formato >= LIMIAR_DE_DETECCAO and tem_contexto:                             # W ∧ C
             candidatos.append(criar_achado(tipo, ForcaDoPadrao.FRACO, taxa_do_formato, True)) # Guarda o tipo como candidato, detectado por padrão fraco com contexto
+
+        elif nome_generico and tipo in TIPOS_RECONHECIDOS_PELO_CONTEUDO and taxa_do_formato >= LIMIAR_DO_CONTEXTO_PELO_CONTEUDO: # W ∧ C pelo conteúdo
+            candidatos.append(criar_achado(tipo, ForcaDoPadrao.FRACO, taxa_do_formato, False, contexto_pelo_conteudo=True)) # Guarda o tipo como candidato, com o contexto vindo do conteúdo
 
     if not candidatos: # Confere se nenhum tipo combinou com a coluna
         return None # Nenhum dado pessoal detectado: devolve None (nada)
@@ -182,6 +228,21 @@ def identificar_tipos_pelo_contexto(nome_da_coluna):
         tipo for tipo, padrao in PADROES_DE_DETECCAO.items() # Passa por cada tipo de dado e pelas suas regras
         if any(palavra.startswith(termo) for palavra in palavras for termo in padrao.termos_de_contexto) # Fica com o tipo se alguma palavra do nome começa com um dos seus termos de contexto
     }
+
+
+def _verificar_se_nome_e_generico(nome_da_coluna):
+    """
+    Verifica se o nome da coluna é genérico, ou seja, se ele não diz o que a coluna guarda: cada palavra
+    do nome é uma letra solta ou uma das PALAVRAS_DE_NOME_GENERICO, com ou sem número no fim.
+
+    Retorna:
+        bool: True se o nome for genérico, ou False se não for.
+    """
+    palavras = _dividir_nome_da_coluna_em_palavras(nome_da_coluna)[:-1] # Separa o nome em palavras, sem a última da lista, que é a junção de todas
+    palavras_sem_numero = [palavra.rstrip('0123456789') for palavra in palavras] # Tira os números do fim de cada palavra
+
+    return bool(palavras) and all(len(palavra) <= 1 or palavra in PALAVRAS_DE_NOME_GENERICO # Devolve verdadeiro se cada palavra for uma letra solta ou uma palavra genérica
+                                  for palavra in palavras_sem_numero) # Passa por cada palavra do nome, já sem o número do fim
 
 
 def _validar_nome_de_pessoa(valor):
@@ -285,7 +346,7 @@ def escanear_texto(texto, nomes_conhecidos=frozenset()):
             if not verificar_posicao_livre(ocorrencia.start(), ocorrencia.end()): # Confere se esse pedaço já faz parte de outro dado encontrado
                 continue # Pula para o próximo pedaço
 
-            tem_padrao_forte = (tipo == TipoDeDadoPessoal.EMAIL or (tipo == TipoDeDadoPessoal.CPF and validar_cpf(ocorrencia.group()))) # Ou se for CPF com os dígitos verificadores certos
+            tem_padrao_forte = (tipo == TipoDeDadoPessoal.EMAIL or (tipo == TipoDeDadoPessoal.CPF and validar_cpf(ocorrencia.group()))) # É padrão forte se for e-mail ou CPF com os dígitos verificadores certos
 
             if tem_padrao_forte or _verificar_contexto_antes_do_valor(texto, ocorrencia.start(), tipo): # Aceita o pedaço se é padrão forte ou se há palavra de contexto antes dele
                 trechos.append(DadoPessoalNoTexto(ocorrencia.start(), ocorrencia.end(), tipo, ocorrencia.group())) # Guarda o dado encontrado, com a posição dele no texto

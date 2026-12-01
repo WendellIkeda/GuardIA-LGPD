@@ -12,7 +12,8 @@ Projetada para ser **100% compatível com qualquer IA ou agente de desenvolvimen
 
 Dentro de `guardia/`, cada etapa fica em **um arquivo só**, com as funções na ordem do fluxo:
 a função principal em cima e as funções de apoio dela logo abaixo. A docstring do começo de cada
-arquivo explica a etapa e lista o que tem nele; o `guardia/__init__.py` tem o mapa de todos.
+arquivo explica a etapa, a de cada função diz o que ela faz e o que retorna, e o
+`guardia/__init__.py` tem o mapa de todos os arquivos.
 
 ```
 GuardIA-LGPD/
@@ -87,10 +88,11 @@ python cli.py --host localhost --banco guardia --usuario guardia -m sintetico
 python cli.py --url postgresql://guardia@localhost:5432/guardia -m mascarar --destino guardia_censurado
 ```
 
+* **O que é detectado:** nome, CPF, RG, e-mail, data de nascimento, telefone e CEP, e os dados sensíveis tipo sanguíneo, filiação sindical e religião. Em coluna de nome genérico (uma letra solta, `campo1`, `dados`, `info`, `valor`), que não diz o que ela guarda, o tipo é deduzido do conteúdo quando pelo menos 70% dos valores têm o formato dele.
 * **Senha:** nunca vai na linha de comando. Ela é pedida sem aparecer na tela, ou lida da variável de ambiente `PGPASSWORD`.
 * **Banco de destino já existe:** o GuardIA para. Use `--destino` com outro nome ou `--sobrescrever` (pede confirmação).
 * **`--semente N`:** gera sempre os mesmos dados sintéticos (resultados reprodutíveis).
-* O relatório (`-r`, padrão `relatorio_lgpd.md`) traz tabelas, colunas, tipos, score de risco e avisos de possíveis dados sensíveis, **sem nenhum valor real**.
+* O relatório (`-r`, padrão `relatorio_lgpd_db_original.md`) traz tabelas, colunas, tipos, score de risco e avisos de possíveis dados sensíveis, **sem nenhum valor real**.
 
 Modo interativo: `python main.py` (pergunta os dados de acesso ao banco e o que fazer).
 
@@ -105,8 +107,8 @@ Execute diretamente pelo terminal usando a CLI, com os comandos da seção **Ban
 Importe as funções do GuardIA diretamente em seus workflows de agentes
 (a senha vem da variável de ambiente `PGPASSWORD`):
 ```python
-from guardia.ferramentas.analisar_banco_dados import analisar_banco_dados
-from guardia.ferramentas.gerar_copia_anonimizada import gerar_copia_anonimizada
+from guardia.ferramentas import analisar_banco_dados
+from guardia.ferramentas import gerar_copia_anonimizada
 
 relatorio = analisar_banco_dados('localhost', 'guardia', 'guardia')
 relatorio_da_copia = gerar_copia_anonimizada('localhost', 'guardia', 'guardia', modo='sintetico')

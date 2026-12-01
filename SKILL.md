@@ -20,7 +20,7 @@ Skill de IA para análise de conformidade de bases de dados com a Lei Geral de P
 
 1. **Detecção Inicial (Automática):** Assim que o usuário informar o banco, não gere a cópia de
    imediato. Primeiro, execute APENAS a detecção de dados pessoais (Nome, CPF, RG, E-mail, Data de
-   Nascimento, Telefone, CEP, e os sensíveis Tipo Sanguíneo e Filiação Sindical), com `analisar_banco_dados`.
+   Nascimento, Telefone, CEP, e os sensíveis Tipo Sanguíneo, Filiação Sindical e Religião), com `analisar_banco_dados`.
 2. **Apresentação e Pergunta:** Liste de forma concisa as colunas e os textos livres em risco, por tabela,
    e os avisos de possíveis dados sensíveis. Em seguida, PERGUNTE explicitamente qual tarefa ele deseja:
    * 1️⃣ **Gerar Relatório de Riscos**: Entregar o relatório em Markdown (classificação, score de risco por tabela).

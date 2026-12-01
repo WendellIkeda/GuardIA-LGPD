@@ -130,6 +130,35 @@ class TestRegraDeteccao(unittest.TestCase):
         self.assertIsNone(identificar_dado_sensivel('cargo')) # Confere se "cargo" não gera aviso
 
 
+class TestContextoPeloConteudo(unittest.TestCase):
+    """Extensão da regra: em coluna de nome genérico, o contexto C pode vir do próprio conteúdo."""
+
+    def test_tipos_reconhecidos_pelo_conteudo(self):
+        """Testa se RG, telefone, CEP, data de nascimento, tipo sanguíneo e religião são reconhecidos em colunas de nome genérico."""
+        colunas = { # Cria um dicionário com o nome genérico de cada coluna, os seus valores e o tipo esperado
+            'y':      (['97.446.830-0', '894008179', '51.462.963-3', '10.383.453-X'], TipoDeDadoPessoal.RG), # RG com e sem pontuação
+            'campo2': (['71964213817', '11 97828-3721', '(11) 98471-9070', '61 97427-2935'], TipoDeDadoPessoal.TELEFONE), # Telefones em vários formatos
+            'campo3': (['42386-833', '03754454', '01487-624', '01679053'], TipoDeDadoPessoal.CEP), # CEP com e sem traço
+            'campo1': (['1963-04-05', '14-12-1969', '24/09/1981', '01-09-1951'], TipoDeDadoPessoal.DATA_DE_NASCIMENTO), # Datas nos três formatos
+            'dados':  (['AB-', 'O+', 'B+', 'A-'], TipoDeDadoPessoal.TIPO_SANGUINEO), # Tipos sanguíneos
+            'info':   (['catolica', 'candomble', 'nenhuma', 'evangelica'], TipoDeDadoPessoal.RELIGIAO), # Religiões
+        }
+        for nome, (valores, tipo_esperado) in colunas.items(): # Passa por cada coluna
+            with self.subTest(coluna=nome): # Mostra o nome da coluna se este teste falhar
+                achado = classificar_coluna(nome, valores) # Detecta o dado pessoal da coluna
+                self.assertEqual((achado.tipo, achado.contexto_pelo_conteudo), (tipo_esperado, True)) # Confere o tipo e se o contexto veio do conteúdo
+
+    def test_nome_que_diz_o_que_guarda_continua_exigindo_contexto(self):
+        """Testa se o contexto pelo conteúdo só vale para coluna de nome genérico."""
+        self.assertIsNone(classificar_coluna('protocolo', ['42386-833', '01487-624'])) # Confere se o formato de CEP numa coluna "protocolo" não é detectado
+
+    def test_valores_que_nao_sao_dado_pessoal(self):
+        """Testa se códigos, situações e nomes de produto em colunas de nome genérico não são detectados."""
+        self.assertIsNone(classificar_coluna('x', ['7893068888658', '7891937812360'])) # Confere se códigos de barras não são detectados
+        self.assertIsNone(classificar_coluna('info', ['ativo', 'inativo', 'pendente'])) # Confere se a situação do cadastro não é detectada
+        self.assertIsNone(classificar_coluna('campo5', ['Relogio Plus', 'Mouse Basico'])) # Confere se nomes de produto não são detectados
+
+
 class TestTextoLivre(unittest.TestCase):
     """Grupo de testes dos dados dentro de textos livres."""
 
@@ -143,6 +172,8 @@ class TestTextoLivre(unittest.TestCase):
         """Testa se o padrão fraco só é aceito com palavra de contexto antes."""
         tipos = [trecho.tipo for trecho in escanear_texto('Contato pelo telefone (62) 99999-8888.')] # Procura os dados num texto com a palavra "telefone" antes do número
         self.assertEqual(tipos, [TipoDeDadoPessoal.TELEFONE]) # Confere se o telefone foi achado
+        tipos_do_ramal = [trecho.tipo for trecho in escanear_texto('Ramal 11 98765-4321 da central')] # Procura os dados num texto com a palavra "ramal" antes do número
+        self.assertEqual(tipos_do_ramal, [TipoDeDadoPessoal.TELEFONE]) # Confere se o número do ramal foi achado como telefone
         self.assertEqual(escanear_texto('Pedido 12345-678 entregue.'), []) # Confere se um número sem contexto não é confundido com CEP
 
     def test_mascara_so_o_trecho(self):
@@ -193,6 +224,13 @@ class TestSubstituidor(unittest.TestCase):
         self.assertIn('araujo', email.split('@')[0])          # Todos os 7 formatos usam o sobrenome
         self.assertNotIn('empresa.com', email) # Confere se o domínio do e-mail real não aparece
 
+    def test_data_escrita_como_texto(self):
+        """Testa se a data escrita como texto vira outra data válida do mesmo ano, no mesmo formato."""
+        for data, formato in (('13-10-1984', '%d-%m-%Y'), ('13/10/1984', '%d/%m/%Y'), ('1984-10-13', '%Y-%m-%d')): # Passa pelos três formatos de data aceitos
+            with self.subTest(data=data): # Mostra a data se este teste falhar
+                data_sintetica = self.substituidor.substituir(TipoDeDadoPessoal.DATA_DE_NASCIMENTO, data) # Troca a data por uma data falsa
+                self.assertEqual(datetime.datetime.strptime(data_sintetica, formato).year, 1984) # Confere se é uma data válida, no mesmo formato e do mesmo ano
+
     def test_mesma_semente_mesmos_dados(self):
         """Testa se a mesma semente gera os mesmos dados."""
         primeiro_nome_sintetico = Substituidor(1).substituir(TipoDeDadoPessoal.NOME, 'Ana Silva') # Gera um nome falso com a semente 1
@@ -207,7 +245,7 @@ class TestSubstituidor(unittest.TestCase):
 
 
 class TestDadosSensiveis(unittest.TestCase):
-    """Tipo sanguíneo e filiação sindical (Art. 5.º, II)."""
+    """Tipo sanguíneo, filiação sindical e religião (Art. 5.º, II)."""
 
     def setUp(self):
         """Prepara, antes de cada teste do grupo, o DadoPessoalDaColuna de uma coluna de tipo sanguíneo e o de uma coluna de filiação sindical."""
@@ -243,6 +281,17 @@ class TestDadosSensiveis(unittest.TestCase):
         filiados = [substituidor.sortear_dado_sensivel(self.achado_de_filiacao_sindical) for _ in range(2000)] # Sorteia 2000 filiações sindicais
         self.assertAlmostEqual(sum(filiado is not None for filiado in filiados) / 2000, 0.25, delta=0.05) # Confere se cerca de 25% saíram filiados, como na coluna original
         self.assertEqual(substituidor._dicionario_de_real_para_sintetico, {})        # Nada guardado
+
+    def test_religiao_e_situacao_no_sindicato(self):
+        """Testa se a religião e a situação da pessoa no sindicato são detectadas como dados sensíveis."""
+        religiao = classificar_coluna('religiao', ['catolica', 'Evangélica', 'sem declaracao', 'umbanda']) # Detecta uma coluna de religião, com e sem acento
+        self.assertEqual((religiao.tipo, religiao.sensivel), (TipoDeDadoPessoal.RELIGIAO, True)) # Confere se é religião e se está marcada como sensível
+        self.assertEqual(classificar_tipo_de_dado(TipoDeDadoPessoal.RELIGIAO).risco, NivelDeRisco.CRITICO) # Confere se a religião tem risco crítico
+        substituidor = Substituidor(semente=5) # Cria um Substituidor com semente fixa
+        religioes_sorteadas = {substituidor.sortear_dado_sensivel(religiao) for _ in range(200)} # Sorteia 200 religiões
+        self.assertTrue(religioes_sorteadas <= set(religiao.valores_observados)) # Confere se só saíram valores que apareceram na coluna
+        filiacao = classificar_coluna('filiacao_sindical', ['filiado', 'nao filiado', 'em avaliacao', 'nao informado']) # Detecta a situação da pessoa no sindicato
+        self.assertEqual(filiacao.tipo, TipoDeDadoPessoal.FILIACAO_SINDICAL) # Confere se é filiação sindical
 
 
 class TestExcecoes(unittest.TestCase):

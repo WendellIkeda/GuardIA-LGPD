@@ -7,6 +7,7 @@ contagens e scores (princípio da necessidade, Art. 6.º, III).
 import datetime # Importa o módulo datetime, usado para escrever a data do relatório
 
 from guardia.classificacao import classificar_tipo_de_dado # Importa a função que dá a classificação LGPD de um tipo de dado
+from guardia.deteccao import LIMIAR_DO_CONTEXTO_PELO_CONTEUDO # Importa a fração mínima da amostra usada no contexto pelo conteúdo
 from guardia.enumeracoes import ForcaDoPadrao # Importa o enum com as forças do padrão (forte ou fraco)
 from guardia.enumeracoes import ModoDeAnonimizacao # Importa o enum com os modos de anonimização
 from guardia.enumeracoes import TipoDeDadoPessoal # Importa o enum com os tipos de dado pessoal
@@ -23,6 +24,7 @@ ROTULOS_DOS_TIPOS = { # Cria o dicionário: cada tipo de dado e o nome dele para
     TipoDeDadoPessoal.CEP: 'CEP', # Nome do tipo CEP
     TipoDeDadoPessoal.TIPO_SANGUINEO: 'Tipo sanguíneo (sensível)', # Nome do tipo sanguíneo, avisando que é dado sensível
     TipoDeDadoPessoal.FILIACAO_SINDICAL: 'Filiação sindical (sensível)', # Nome da filiação sindical, avisando que é dado sensível
+    TipoDeDadoPessoal.RELIGIAO: 'Religião (sensível)', # Nome da religião, avisando que é dado sensível
 }
 
 
@@ -41,6 +43,8 @@ def gerar_relatorio(analise_do_banco, resultado=None):
         f'* **Data:** {datetime.datetime.now():%d/%m/%Y %H:%M}', # Data e hora de agora, no formato dia/mês/ano hora:minuto
         '* Regra de detecção: D = F ∨ (W ∧ C). No banco, todo dado gravado em texto claro é ' # Explicação da regra de detecção
         'considerado exposto, então todo dado detectado é **Não conforme**.', # Continuação da explicação
+        '* Em coluna de nome genérico, que não diz o que ela guarda, o contexto C pode vir do próprio conteúdo: o tipo é ' # Explicação da extensão da regra
+        f'aceito quando pelo menos {LIMIAR_DO_CONTEXTO_PELO_CONTEUDO:.0%} da amostra tem o formato dele (**contexto pelo conteúdo**).', # Continuação da explicação, com o limiar em porcentagem
         '', # Linha em branco
         '#### 1. Resumo por tabela (score de risco, equação 8)', # Título da seção 1
         '', # Linha em branco
@@ -137,7 +141,9 @@ def gerar_relatorio(analise_do_banco, resultado=None):
     linhas += ['', '#### Limitações', '', # Acrescenta o título da seção de limitações
                f'* As colunas são classificadas por uma amostra de até 1000 linhas por tabela; ' # Primeira limitação: o tamanho da amostra
                'na cópia, os textos livres são varridos por inteiro.', # Continuação da primeira limitação
-               '* Só o schema padrão é copiado: sequences, tabelas, PK, FK, UNIQUE, CHECK e índices.'] # Segunda limitação: o que a cópia leva
+               '* Pelo contexto do conteúdo, uma coluna de código com o formato de RG, CEP ou telefone pode ser ' # Segunda limitação: o contexto pelo conteúdo pode errar
+               'confundida com dado pessoal.', # Continuação da segunda limitação
+               '* Só o schema padrão é copiado: sequences, tabelas, PK, FK, UNIQUE, CHECK e índices.'] # Terceira limitação: o que a cópia leva
 
     if analise_do_banco.objetos_nao_copiados: # Confere se o banco tem objetos que a cópia não leva
         nomes_por_tipo = {} # Dicionário que vai juntar os nomes dos objetos por tipo
@@ -155,13 +161,17 @@ def gerar_relatorio(analise_do_banco, resultado=None):
 
 def _descrever_deteccao(achado):
     """
-    Descreve, para o relatório, como o dado foi detectado: por padrão forte (F) ou por padrão fraco com contexto (W ∧ C).
+    Descreve, para o relatório, como o dado foi detectado: por padrão forte (F) ou por padrão fraco com contexto (W ∧ C),
+    vindo do nome da coluna ou do conteúdo dela.
 
     Retorna:
         str: a descrição da detecção.
     """
     if achado.forca == ForcaDoPadrao.FORTE: # Se o dado foi detectado por padrão forte
         return 'F (padrão forte)' + (' + contexto' if achado.tem_contexto else ', sem contexto') # Devolve o texto do padrão forte, dizendo se também havia contexto
+
+    if achado.contexto_pelo_conteudo: # Se o contexto veio do conteúdo, porque o nome da coluna é genérico
+        return 'W ∧ C (padrão fraco + contexto pelo conteúdo)' # Devolve o texto do padrão fraco com o contexto vindo do conteúdo
 
     return 'W ∧ C (padrão fraco + contexto)' # Senão, devolve o texto do padrão fraco com contexto
 

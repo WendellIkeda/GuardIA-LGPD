@@ -17,6 +17,7 @@ import re # Importa o módulo re, de expressões regulares (busca de padrões em
 from faker import Faker # Importa o Faker, a biblioteca que gera dados falsos (nomes, sobrenomes etc.)
 
 from guardia.constantes import CARACTERE_DA_MASCARA # Importa o caractere usado na censura
+from guardia.constantes import FORMATOS_DE_DATA # Importa os formatos em que uma data pode vir escrita como texto
 from guardia.deteccao import calcular_digitos_verificadores_do_cpf # Importa a função que calcula os 2 dígitos verificadores do CPF
 from guardia.enumeracoes import TipoDeDadoPessoal # Importa o enum com os tipos de dado pessoal
 from guardia.utilitarios import normalizar_texto # Importa a função que deixa o texto em minúsculas e sem acentos
@@ -100,20 +101,20 @@ class Substituidor:
         """
         Sorteia um valor sintético para um dado SENSÍVEL, de novo em cada linha e sem usar o dicionário:
           - tipo sanguíneo: pela distribuição da população brasileira;
-          - filiação sindical: filiado na mesma proporção da coluna original, em um dos
-            sindicatos que aparecem nela; senão, vazio.
+          - filiação sindical e religião: um dos valores que aparecem na coluna original,
+            com a linha preenchida na mesma proporção dela; senão, vazio.
 
         Retorna:
-            str | None: o valor sorteado, ou None quando a pessoa sorteada não é filiada a um sindicato.
+            str | None: o valor sorteado, ou None quando a linha sorteada fica vazia.
         """
         if achado.tipo == TipoDeDadoPessoal.TIPO_SANGUINEO: # Se o dado é tipo sanguíneo
             tipos, pesos = zip(*DISTRIBUICAO_DO_TIPO_SANGUINEO.items()) # Separa a tabela em duas listas: os tipos sanguíneos e as porcentagens
             return self.gerador_aleatorio.choices(tipos, weights=pesos)[0] # Sorteia um tipo sanguíneo; os mais comuns saem mais vezes
 
-        if self.gerador_aleatorio.random() >= achado.taxa_de_preenchimento or not achado.valores_observados: # Sorteia se a pessoa é filiada, na mesma proporção da coluna original
-            return None # Não é filiada: o valor fica vazio
+        if self.gerador_aleatorio.random() >= achado.taxa_de_preenchimento or not achado.valores_observados: # Sorteia se a linha vai ter valor, na mesma proporção da coluna original
+            return None # A linha fica vazia
 
-        return self.gerador_aleatorio.choice(achado.valores_observados) # É filiada: sorteia um dos sindicatos que apareceram na coluna
+        return self.gerador_aleatorio.choice(achado.valores_observados) # Sorteia um dos valores que apareceram na coluna
 
     def descartar_dicionario(self):
         """Apaga o dicionário real → sintético: o processo passa a ser irreversível."""
@@ -223,9 +224,9 @@ class Substituidor:
 
             return dia_sorteado # Devolve o dia sorteado
 
-        for formato in ('%d/%m/%Y', '%Y-%m-%d'): # Tenta ler o texto nos dois formatos de data aceitos
+        for formato in FORMATOS_DE_DATA: # Tenta ler o texto em cada formato de data aceito
             try:
-                data = datetime.datetime.strptime(str(valor), formato).date() # Converte o texto numa data, no formato da vez
+                data = datetime.datetime.strptime(str(valor).strip(), formato).date() # Converte o texto, sem os espaços das pontas, numa data no formato da vez
 
             except ValueError: # Se o texto não estava neste formato
                 continue # Tenta o próximo formato

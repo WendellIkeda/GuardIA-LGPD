@@ -24,6 +24,7 @@ class TipoDeDadoPessoal(StrEnum):
     CEP = 'cep'                                  # Código de Endereçamento Postal
     TIPO_SANGUINEO = 'tipo_sanguineo'            # Dado pessoal sensível (Art. 5.º, II): saúde
     FILIACAO_SINDICAL = 'filiacao_sindical'      # Dado pessoal sensível (Art. 5.º, II)
+    RELIGIAO = 'religiao'                        # Dado pessoal sensível (Art. 5.º, II): convicção religiosa
 
 
 class ForcaDoPadrao(StrEnum):
@@ -38,6 +39,7 @@ class ClassificacaoDoDadoPessoal(StrEnum):
     INDIRETO = 'Dado Pessoal Indireto'                # Identifica a pessoa junto com outros dados
     SENSIVEL_DE_SAUDE = 'Dado Pessoal Sensível (saúde)'                               # Dado sensível sobre a saúde da pessoa
     SENSIVEL_DE_FILIACAO_SINDICAL = 'Dado Pessoal Sensível (filiação a sindicato)'    # Dado sensível sobre a filiação da pessoa a um sindicato
+    SENSIVEL_DE_RELIGIAO = 'Dado Pessoal Sensível (convicção religiosa)'              # Dado sensível sobre a religião da pessoa
     REQUER_ANALISE_MANUAL = 'Requer Análise Manual'   # Tipo que o GuardIA não sabe classificar
 
 

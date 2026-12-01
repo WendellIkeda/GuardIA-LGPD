@@ -46,14 +46,15 @@ class DadoPessoalDaColuna:
     É criado pela função classificar_coluna (deteccao.py), que aplica a regra D = F ∨ (W ∧ C), e é usado
     para calcular o score de risco, montar o relatório e anonimizar a coluna na cópia.
     """
-    tipo:                  TipoDeDadoPessoal # Tipo de dado pessoal detectado na coluna
-    forca:                 ForcaDoPadrao     # Como foi detectado: forte (F, só pelo valor) ou fraco (W, pelo formato junto com o contexto)
-    peso:                  int               # Peso do tipo no score de risco (Quadro 2 do artigo): quanto maior, mais grave
-    taxa:                  float             # Parte da amostra, de 0 a 1, cujos valores combinam com o tipo detectado
-    tem_contexto:          bool              # Se o nome da coluna indica esse tipo de dado (o C da regra)
-    sensivel:              bool = False      # Se é dado pessoal sensível (Art. 5.º, II): é tratado em todas as linhas, até nas vazias
-    valores_observados:    tuple = ()        # Só para dado sensível: os valores diferentes da amostra, usados no sorteio do dado sintético
-    taxa_de_preenchimento: float = 1.0       # Só para dado sensível: parte das linhas, de 0 a 1, que tem valor, usada no sorteio do dado sintético
+    tipo:                   TipoDeDadoPessoal # Tipo de dado pessoal detectado na coluna
+    forca:                  ForcaDoPadrao     # Como foi detectado: forte (F, só pelo valor) ou fraco (W, pelo formato junto com o contexto)
+    peso:                   int               # Peso do tipo no score de risco (Quadro 2 do artigo): quanto maior, mais grave
+    taxa:                   float             # Parte da amostra, de 0 a 1, cujos valores combinam com o tipo detectado
+    tem_contexto:           bool              # Se o nome da coluna indica esse tipo de dado (o C da regra)
+    sensivel:               bool = False      # Se é dado pessoal sensível (Art. 5.º, II): é tratado em todas as linhas, até nas vazias
+    contexto_pelo_conteudo: bool = False      # Se o contexto veio do conteúdo, porque o nome da coluna é genérico e não diz o que ela guarda
+    valores_observados:     tuple = ()        # Só para dado sensível: os valores diferentes da amostra, usados no sorteio do dado sintético
+    taxa_de_preenchimento:  float = 1.0       # Só para dado sensível: parte das linhas, de 0 a 1, que tem valor, usada no sorteio do dado sintético
 
 
 @dataclass

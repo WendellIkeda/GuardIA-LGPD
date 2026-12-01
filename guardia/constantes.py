@@ -24,8 +24,11 @@ NIVEL_DE_ISOLAMENTO_SEM_TRANSACAO = 'AUTOCOMMIT' # Cada comando é gravado na ho
 # Caractere que substitui cada letra ou número do valor censurado
 CARACTERE_DA_MASCARA = '*' # O asterisco esconde o valor original
 
+# Formatos em que uma data pode vir escrita como texto: dia/mês/ano, ano-mês-dia e dia-mês-ano
+FORMATOS_DE_DATA = ('%d/%m/%Y', '%Y-%m-%d', '%d-%m-%Y') # Usados para reconhecer uma data e para gerar a data falsa no mesmo formato
+
 # Arquivo em que o main.py salva o relatório e que a CLI usa quando não se informa outro
-ARQUIVO_DO_RELATORIO = 'relatorio_lgpd.md' # Nome do arquivo do relatório, em Markdown (.md)
+ARQUIVO_DO_RELATORIO = 'relatorio_lgpd_db_original.md' # Nome do arquivo do relatório, em Markdown (.md)
 
 # Codificação do arquivo do relatório (UTF-8 abre certo no Windows e no Linux)
 CODIFICACAO_DO_RELATORIO = 'utf-8' # Codificação que guarda os acentos corretamente

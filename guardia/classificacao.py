@@ -17,7 +17,7 @@ from guardia.enumeracoes import TipoDeDadoPessoal # Importa o enum com os tipos 
 from guardia.modelos import RegraDeClassificacao # Importa a classe que guarda a classificação de um tipo de dado
 
 
-_MITIGACAO_DE_DADO_SENSIVEL = 'Remover ou anonimizar em todas as linhas' # Mitigação sugerida para os dois tipos de dado sensível
+_MITIGACAO_DE_DADO_SENSIVEL = 'Remover ou anonimizar em todas as linhas' # Mitigação sugerida para os tipos de dado sensível
 
 # Classificação LGPD de cada tipo de dado pessoal: classificação, risco e mitigação
 REGRAS_DE_CLASSIFICACAO = { # Cria o dicionário: cada tipo de dado pessoal e a sua classificação
@@ -32,11 +32,11 @@ REGRAS_DE_CLASSIFICACAO = { # Cria o dicionário: cada tipo de dado pessoal e a 
     # Dados pessoais sensíveis (Art. 5.º, II)
     TipoDeDadoPessoal.TIPO_SANGUINEO:     RegraDeClassificacao(ClassificacaoDoDadoPessoal.SENSIVEL_DE_SAUDE,             NivelDeRisco.CRITICO,        _MITIGACAO_DE_DADO_SENSIVEL), # Risco crítico e a mitigação de dado sensível
     TipoDeDadoPessoal.FILIACAO_SINDICAL:  RegraDeClassificacao(ClassificacaoDoDadoPessoal.SENSIVEL_DE_FILIACAO_SINDICAL, NivelDeRisco.CRITICO,        _MITIGACAO_DE_DADO_SENSIVEL), # Risco crítico e a mitigação de dado sensível
+    TipoDeDadoPessoal.RELIGIAO:           RegraDeClassificacao(ClassificacaoDoDadoPessoal.SENSIVEL_DE_RELIGIAO,          NivelDeRisco.CRITICO,        _MITIGACAO_DE_DADO_SENSIVEL), # Risco crítico e a mitigação de dado sensível
 }
 
 # Regra devolvida para um tipo que não está na tabela acima
-_REGRA_DE_TIPO_DESCONHECIDO = RegraDeClassificacao(ClassificacaoDoDadoPessoal.REQUER_ANALISE_MANUAL, # O tipo desconhecido precisa de análise manual
-                                                   NivelDeRisco.DESCONHECIDO, 'N/A') # O risco é desconhecido e não há mitigação sugerida
+_REGRA_DE_TIPO_DESCONHECIDO = RegraDeClassificacao(ClassificacaoDoDadoPessoal.REQUER_ANALISE_MANUAL, NivelDeRisco.DESCONHECIDO, 'N/A') # O risco é desconhecido e não há mitigação sugerida
 
 # Fator c_i do artigo: 1 = Não conforme, 0,5 = Atenção, 0 = Conforme
 FATOR_DE_CONFORMIDADE = { # Cria o dicionário: cada situação de conformidade e o seu fator

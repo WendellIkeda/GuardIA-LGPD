@@ -1,7 +1,7 @@
 [
   {
     "name": "analisar_banco_dados",
-    "description": "Analisa um banco PostgreSQL em modo somente leitura e retorna o relatório de riscos LGPD em Markdown: colunas e textos livres com dados pessoais (Nome, CPF, RG, E-mail, Data de Nascimento, Telefone, CEP), score de risco por tabela e avisos de dados sensíveis. A senha vem da variável de ambiente PGPASSWORD; nunca peça a senha ao usuário na conversa.",
+    "description": "Analisa um banco PostgreSQL em modo somente leitura e retorna o relatório de riscos LGPD em Markdown: colunas e textos livres com dados pessoais (Nome, CPF, RG, E-mail, Data de Nascimento, Telefone, CEP e os sensíveis Tipo Sanguíneo, Filiação Sindical e Religião), score de risco por tabela e avisos de outros dados sensíveis. A senha vem da variável de ambiente PGPASSWORD; nunca peça a senha ao usuário na conversa.",
     "parameters": {
       "type": "object",
       "properties": {
